@@ -192,13 +192,28 @@ Helpful Operations:
         
         git stash drop (Discards the most recently stashed changeset)
         
-   Redo commits:
-        Erase mistakes and craft replacement history
+### Undo the right thing
 
-        git reset [commit] (Undoes all commits after [commit], preserving changes locally)
-        
-        git reset --hard [commit] (Discards all history and changes back to the specified commit)
-        
+Start with `git status --short`. Is the mistake staged, committed only on
+your machine, or already part of a shared branch? Those need different fixes.
+
+| What happened? | What to do | What stays intact? |
+| --- | --- | --- |
+| Staged the wrong file | `git restore --staged -- notes.txt` (in a repo with a commit) | Your working copy. Only the staged version is reset to `HEAD`. |
+| Made one local commit too soon | `git reset --soft HEAD~1` (for an unpublished, non-root commit) | The index and working files. The branch moves to the parent so you can revise the next commit. |
+| Need to undo an ordinary commit already pushed | On a clean working tree, run `git revert <commit>` using the actual commit ID. | Shared history. Git adds a new commit that reverses the selected change. |
+
+For example, if a teammate has pulled a bad commit, find its ID with
+`git log --oneline` and inspect it with `git show <commit>` before reverting.
+If later edits conflict, `git revert --abort` cancels the in-progress revert;
+if it succeeds, inspect the new commit with `git show HEAD` before pushing.
+No force-push is needed.
+
+**Don't use `git reset --hard` to unstage a file.** It also overwrites tracked
+working files and can remove untracked files that obstruct the reset. A
+reflog can help locate a former commit, but it isn't a backup of uncommitted
+edits. See Git's [reset](https://git-scm.com/docs/git-reset) and
+[revert](https://git-scm.com/docs/git-revert) references.
    
    Synchronized changes:
         Register a remote (URL) and exchange repository history
