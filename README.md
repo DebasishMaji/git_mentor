@@ -1,5 +1,45 @@
 # Git mentor
 
+### Try it: what will my next commit contain?
+
+`git add` stages the file **as it looks at that moment**. Editing it again
+doesn't update the staged copy. Try the following in a POSIX shell (macOS,
+Linux, or Git Bash). It creates a new temporary repository; it doesn't need
+a GitHub account or change your global Git settings.
+
+```sh
+lab=$(mktemp -d) && cd "$lab" && git init -q
+```
+
+In that new repository:
+
+```sh
+printf 'draft\n' > note.txt
+git add note.txt
+printf 'reviewed\n' > note.txt
+git status --short
+git diff --cached -- note.txt
+git diff -- note.txt
+```
+
+Look for `AM note.txt`: the left column says the file is **added** to the
+index (the staged snapshot); the right says the working copy was **modified**
+after staging. The cached diff adds `draft`, while the unstaged diff replaces
+`draft` with `reviewed`. A plain `git commit` now would record `draft`.
+
+To include the revision, stage the file again and compare both views:
+
+```sh
+git add note.txt
+git status --short
+git diff --cached -- note.txt
+git diff -- note.txt
+```
+
+Now the status is `A  note.txt`, the staged addition is `reviewed`, and the
+last diff is empty. An empty `git diff` means there are no **unstaged**
+changes to tracked files; it doesn't mean there's nothing to commit.
+
 First lets understand what's version control system and why it is necessary. And obviously how Git comes into picture.
 
 Version Control System:
